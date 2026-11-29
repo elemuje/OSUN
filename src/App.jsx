@@ -17,6 +17,7 @@ import NotFoundPage    from './pages/NotFoundPage'
 import AdminPage       from './pages/AdminPage'
 
 const PbatPage = lazy(() => import('./pages/PbatPage'))
+const MyChoicePage = lazy(() => import('./pages/MyChoice'))
 
 function Layout() {
   const location = useLocation()
@@ -33,6 +34,7 @@ function Layout() {
           <Route path="/executives"     element={<ExecutivesPage />} />
           <Route path="/achievements"   element={<AchievementsPage />} />
           <Route path="/pbat2-0" element={<Suspense fallback={<p className="text-center py-20" role="status">Loading PBAT2.0…</p>}><PbatPage /></Suspense>} />
+          <Route path="/mychoice"       element={<Suspense fallback={<p className="text-center py-20" role="status">Loading MyChoice…</p>}><MyChoicePage /></Suspense>} />
           <Route path="/blog"           element={<BlogPage />} />
           <Route path="/blog/:slug"     element={<BlogPostPage />} />
           <Route path="/events"         element={<EventsPage />} />

@@ -9,6 +9,7 @@ const NAV_LINKS = [
   { label: 'Executives', path: '/executives' },
   { label: 'Achievements', path: '/achievements' },
   { label: 'PBAT2.0', path: '/pbat2-0' },
+  { label: 'MyChoice', path: '/mychoice' },
   { label: 'Blog', path: '/blog' },
   { label: 'Events', path: '/events' },
   { label: 'Gallery', path: '/gallery' },
@@ -62,7 +63,7 @@ export default function Navbar() {
                 key={link.path}
                 to={link.path}
                 aria-current={location.pathname === link.path ? 'page' : undefined}
-                className={`px-2 xl:px-3 py-2 text-xs xl:text-sm font-semibold uppercase tracking-wide transition-all rounded-sm
+                className={`px-2 xl:px-2.5 py-2 text-xs xl:text-sm font-semibold uppercase tracking-wide transition-all rounded-sm
                   ${location.pathname === link.path
                     ? 'text-yellow-400 border-b-2 border-yellow-400'
                     : 'text-green-100 hover:text-white hover:bg-green-800'
@@ -97,7 +98,7 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       {open && (
-        <div id="mobile-navigation" className="lg:hidden bg-green-950 border-t border-green-800">
+        <div id="mobile-navigation" className="lg:hidden max-h-[calc(100dvh-96px)] overflow-y-auto bg-green-950 border-t border-green-800">
           {NAV_LINKS.map(link => (
             <Link
               key={link.path}

@@ -1,0 +1,248 @@
+.mychoice-workspace {
+  padding: clamp(24px, 5vw, 56px) 0 clamp(48px, 7vw, 80px);
+}
+
+.mychoice-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(16px, 3vw, 32px);
+  max-width: 1070px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.mychoice-panel {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  padding: clamp(16px, 3vw, 28px);
+  background: white;
+  border: 1px solid theme('colors.green.100');
+  border-radius: 18px;
+  box-shadow: 0 1px 3px rgb(8 40 8 / 10%);
+}
+
+.mychoice-designs,
+.mychoice-framing {
+  min-width: 0;
+  border: 0;
+}
+
+.mychoice-panel h2,
+.mychoice-designs legend {
+  color: theme('colors.green.900');
+  font-size: 1.16rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.mychoice-designs legend {
+  margin-bottom: 12px;
+}
+
+.mychoice-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 2vw, 14px);
+}
+
+.mychoice-option {
+  position: relative;
+  cursor: pointer;
+}
+
+.mychoice-option input {
+  position: absolute;
+  bottom: 17px;
+  left: 11px;
+  width: 15px;
+  height: 15px;
+  accent-color: theme('colors.green.700');
+  cursor: pointer;
+}
+
+.mychoice-option-card {
+  display: grid;
+  height: 100%;
+  align-content: start;
+  overflow: hidden;
+  border: 2px solid theme('colors.green.100');
+  border-radius: 12px;
+  background: theme('colors.gray.50');
+}
+
+.mychoice-option-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: contain;
+}
+
+.mychoice-option-card span {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 8px 8px 8px 31px;
+  color: theme('colors.green.900');
+  font-size: .83rem;
+  font-weight: 700;
+  line-height: 1.28;
+}
+
+.mychoice-option:hover .mychoice-option-card,
+.mychoice-option input:checked + .mychoice-option-card {
+  border-color: theme('colors.green.500');
+  background: theme('colors.green.50');
+}
+
+.mychoice-option input:focus-visible + .mychoice-option-card,
+.mychoice-panel :is(button, input[type='range']):focus-visible {
+  outline: 2px solid theme('colors.green.700');
+  outline-offset: 3px;
+}
+
+.input-field.mychoice-file {
+  padding: 7px;
+  font-size: .9rem;
+}
+
+.mychoice-file::file-selector-button {
+  margin-right: 8px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: theme('colors.green.100');
+  color: theme('colors.green.700');
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.mychoice-hint,
+.mychoice-error {
+  margin-top: 5px;
+  color: #4b5563;
+  font-size: .82rem;
+}
+
+.mychoice-error {
+  color: #9f1239;
+}
+
+.mychoice-privacy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 15px;
+  border-top: 1px solid theme('colors.green.100');
+  color: theme('colors.green.700');
+  font-size: .85rem;
+}
+
+.mychoice-privacy svg {
+  flex: none;
+}
+
+.mychoice-preview {
+  gap: 14px;
+}
+
+.mychoice-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #edf4ee;
+}
+
+.mychoice-stage canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.mychoice-canvas-loading {
+  visibility: hidden;
+}
+
+.mychoice-stage p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  color: theme('colors.green.900');
+  text-align: center;
+}
+
+.mychoice-framing {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: 6px 0 2px;
+}
+
+.mychoice-framing legend {
+  padding-right: 60px;
+  color: theme('colors.gray.900');
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+.mychoice-framing label {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  color: theme('colors.gray.700');
+  font-size: .85rem;
+}
+
+.mychoice-framing input {
+  width: 100%;
+  min-height: 24px;
+  accent-color: theme('colors.green.700');
+}
+
+.mychoice-reset {
+  position: absolute;
+  top: -26px;
+  right: 0;
+  min-height: 24px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: theme('colors.green.700');
+  cursor: pointer;
+  font: inherit;
+  font-size: .83rem;
+  text-decoration: underline;
+}
+
+.btn-green.mychoice-download {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-green.mychoice-download:disabled {
+  background: #e5ede7;
+  color: #506055;
+  box-shadow: none;
+  cursor: default;
+  transform: none;
+}
+
+@media (max-width: 700px) {
+  .mychoice-grid {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 500px;
+    padding-inline: 16px;
+  }
+
+  .mychoice-panel .input-field {
+    font-size: 1rem;
+  }
+}
