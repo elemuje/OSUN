@@ -78,7 +78,18 @@
   height: auto;
 }
 
-.mychoice-option-card span {
+.mychoice-thumbnail {
+  position: relative;
+}
+
+.mychoice-thumbnail-circle {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.mychoice-option-name {
   display: flex;
   align-items: center;
   min-height: 46px;
@@ -201,6 +212,10 @@
   width: 100%;
   min-height: 24px;
   accent-color: theme('colors.green.700');
+}
+
+.mychoice-framing input[type='range']:disabled {
+  opacity: .55;
 }
 
 .mychoice-framing .mychoice-whole {
