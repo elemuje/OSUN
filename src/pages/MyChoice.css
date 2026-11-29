@@ -76,8 +76,6 @@
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 3 / 4;
-  object-fit: contain;
 }
 
 .mychoice-option-card span {
@@ -199,9 +197,22 @@
   font-size: .85rem;
 }
 
-.mychoice-framing input {
+.mychoice-framing input[type='range'] {
   width: 100%;
   min-height: 24px;
+  accent-color: theme('colors.green.700');
+}
+
+.mychoice-framing .mychoice-whole {
+  display: flex;
+  width: fit-content;
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.mychoice-whole input {
+  width: 16px;
+  height: 16px;
   accent-color: theme('colors.green.700');
 }
 

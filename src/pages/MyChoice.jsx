@@ -1,19 +1,31 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { FiDownload, FiLock } from 'react-icons/fi'
-import leadership from '../assets/mychoice/leadership.webp'
-import facts from '../assets/mychoice/facts.webp'
+import factCheck from '../assets/mychoice/fact-check.webp'
+import factCheckSample from '../assets/mychoice/fact-check-sample.webp'
+import myVote from '../assets/mychoice/my-vote.webp'
+import myVoteSample from '../assets/mychoice/my-vote-sample.webp'
 import './MyChoice.css'
 
 const DESIGNS = [
-  { id: 'leadership', label: 'Leadership and results', src: leadership, width: 1087, height: 1447 },
-  { id: 'facts', label: 'Facts and the record', src: facts, width: 1086, height: 1448 },
+  { id: 'fact-check', label: 'Fact Check', background: factCheck, sample: factCheckSample },
+  { id: 'my-vote', label: 'My Choice, My Vote', background: myVote, sample: myVoteSample },
 ]
 
-// Both designs have the same frame and nameplate placement in the original artwork.
-const PORTRAIT = { x: 811, y: 550, radiusX: 260, radiusY: 265 }
-const DEFAULT_FRAMING = { zoom: 100, horizontal: 0, vertical: 0 }
+// The new designs share the same portrait and nameplate coordinates.
+const ARTWORK_SIZE = { width: 1061, height: 1280 }
+const PORTRAIT = { x: 164, y: 392, width: 733, height: 710 }
+const NAMEPLATE = { x: 531, y: 1148, width: 545, height: 55 }
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const MAX_PHOTO_SIZE = 20 * 1024 * 1024
+
+function photoFraming(wholePhoto = false) {
+  return { zoom: 100, horizontal: 0, vertical: wholePhoto ? 0 : 30, wholePhoto }
+}
+
+function automaticFraming(photo) {
+  const aspect = photo.naturalWidth / photo.naturalHeight
+  return photoFraming(aspect < 0.62 || aspect > 1.8)
+}
 
 async function loadImage(src) {
   const image = new Image()
@@ -22,40 +34,70 @@ async function loadImage(src) {
   return image
 }
 
-function drawPreview(canvas, artwork, photo, text, framing) {
+function drawPortrait(context, photo, framing, layer) {
+  const { x, y, width, height } = PORTRAIT
+  const padding = framing.wholePhoto ? 34 : 0
+  const scaleToFit = framing.wholePhoto ? Math.min : Math.max
+  const scale = scaleToFit(
+    (width - padding * 2) / photo.naturalWidth,
+    (height - padding * 2) / photo.naturalHeight,
+  ) * framing.zoom / 100
+  const photoWidth = photo.naturalWidth * scale
+  const photoHeight = photo.naturalHeight * scale
+  const offsetX = Math.max(0, (photoWidth - width) / 2) * framing.horizontal / 100
+  const offsetY = Math.max(0, (photoHeight - height) / 2) * framing.vertical / 100
+
+  const portrait = layer.getContext('2d')
+  portrait.clearRect(0, 0, width, height)
+  portrait.save()
+  portrait.beginPath()
+  portrait.roundRect(0, 0, width, height, [82, 82, 24, 24])
+  portrait.clip()
+  portrait.drawImage(
+    photo,
+    (width - photoWidth) / 2 + offsetX,
+    (height - photoHeight) / 2 + offsetY,
+    photoWidth,
+    photoHeight,
+  )
+
+  // Feather the top and bottom so the photo sits naturally against the poster.
+  const fade = portrait.createLinearGradient(0, 0, 0, height)
+  fade.addColorStop(0, 'transparent')
+  fade.addColorStop(0.032, 'black')
+  fade.addColorStop(0.951, 'black')
+  fade.addColorStop(1, 'transparent')
+  portrait.globalCompositeOperation = 'destination-in'
+  portrait.fillStyle = fade
+  portrait.fillRect(0, 0, width, height)
+  portrait.restore()
+  context.drawImage(layer, x, y)
+}
+
+function drawPreview(canvas, artwork, photo, text, framing, portraitLayer) {
   const context = canvas.getContext('2d')
   if (!context) return false
 
-  context.drawImage(artwork, 0, 0)
-  if (photo) {
-    const { x, y, radiusX, radiusY } = PORTRAIT
-    const coverScale = Math.max(radiusX * 2 / photo.naturalWidth, radiusY * 2 / photo.naturalHeight)
-    const scale = coverScale * framing.zoom / 100
-    const width = photo.naturalWidth * scale
-    const height = photo.naturalHeight * scale
-    const offsetX = (width / 2 - radiusX) * framing.horizontal / 100
-    const offsetY = (height / 2 - radiusY) * framing.vertical / 100
-
-    context.save()
-    context.beginPath()
-    context.ellipse(x, y, radiusX, radiusY, 0, 0, Math.PI * 2)
-    context.clip()
-    context.drawImage(photo, x - width / 2 + offsetX, y - height / 2 + offsetY, width, height)
-    context.restore()
-  }
+  context.drawImage(photo ? artwork.background : artwork.sample, 0, 0)
+  if (photo) drawPortrait(context, photo, framing, portraitLayer)
 
   const caption = text || 'YOUR NAME HERE'
-  const maxWidth = 420
-  const typeface = '"Arial Narrow", Arial, sans-serif'
-  const fontSize = 58
-  context.font = `bold ${fontSize}px ${typeface}`
-  const textWidth = context.measureText(caption).width
-  const fittedSize = Math.min(fontSize, Math.floor(fontSize * maxWidth / textWidth))
-  context.font = `bold ${text ? fittedSize : fontSize}px ${typeface}`
+  const maxSize = 55
   context.fillStyle = '#0b4419'
   context.textAlign = 'center'
-  context.textBaseline = 'middle'
-  context.fillText(caption, 812, 906, maxWidth)
+  context.textBaseline = 'alphabetic'
+  context.font = `italic bold ${maxSize}px Arial, sans-serif`
+  const bounds = context.measureText(caption)
+  const textWidth = Math.max(bounds.width, bounds.actualBoundingBoxLeft + bounds.actualBoundingBoxRight)
+  const textHeight = bounds.actualBoundingBoxAscent + bounds.actualBoundingBoxDescent
+  const fit = Math.min(1, NAMEPLATE.width / textWidth, NAMEPLATE.height / textHeight)
+  context.font = `italic bold ${maxSize * fit}px Arial, sans-serif`
+  const fitted = context.measureText(caption)
+  context.fillText(
+    caption,
+    NAMEPLATE.x + (fitted.actualBoundingBoxLeft - fitted.actualBoundingBoxRight) / 2,
+    NAMEPLATE.y + (fitted.actualBoundingBoxAscent - fitted.actualBoundingBoxDescent) / 2,
+  )
   return true
 }
 
@@ -67,12 +109,13 @@ export default function MyChoicePage() {
   const [photoLoading, setPhotoLoading] = useState(false)
   const [photoError, setPhotoError] = useState('')
   const [text, setText] = useState('')
-  const [framing, setFraming] = useState(DEFAULT_FRAMING)
+  const [framing, setFraming] = useState(photoFraming)
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState('')
   const canvasRef = useRef(null)
+  const portraitLayer = useRef(null)
   const photoRequest = useRef(0)
-  const activeArtwork = artwork?.design === design ? artwork.image : null
+  const activeArtwork = artwork?.design === design ? artwork : null
   const caption = text.trim()
 
   useEffect(() => {
@@ -82,8 +125,8 @@ export default function MyChoicePage() {
   useEffect(() => {
     let current = true
     setDesignError('')
-    loadImage(design.src).then(image => {
-      if (current) setArtwork({ design, image })
+    Promise.all([loadImage(design.sample), loadImage(design.background)]).then(([sample, background]) => {
+      if (current) setArtwork({ design, sample, background })
     }).catch(() => {
       if (current) setDesignError('This design could not load. Try switching designs or refreshing the page.')
     })
@@ -92,8 +135,15 @@ export default function MyChoicePage() {
 
   useEffect(() => () => { photoRequest.current += 1 }, [])
 
-  useEffect(() => {
-    if (activeArtwork) drawPreview(canvasRef.current, activeArtwork, photo, caption, framing)
+  useLayoutEffect(() => {
+    if (!activeArtwork) return
+    if (photo && !portraitLayer.current) {
+      const layer = document.createElement('canvas')
+      layer.width = PORTRAIT.width
+      layer.height = PORTRAIT.height
+      portraitLayer.current = layer
+    }
+    drawPreview(canvasRef.current, activeArtwork, photo, caption, framing, portraitLayer.current)
   }, [activeArtwork, photo, caption, framing])
 
   async function choosePhoto(event) {
@@ -118,7 +168,7 @@ export default function MyChoicePage() {
       const image = await loadImage(url)
       if (request !== photoRequest.current) return
       setPhoto(image)
-      setFraming(DEFAULT_FRAMING)
+      setFraming(automaticFraming(image))
     } catch {
       if (request !== photoRequest.current) return
       setPhotoError('This photo could not be opened. Try another JPG, PNG, or WebP file.')
@@ -137,7 +187,9 @@ export default function MyChoicePage() {
     setExporting(true)
     try {
       const canvas = canvasRef.current
-      if (!drawPreview(canvas, activeArtwork, photo, caption, framing)) throw new Error('Canvas unavailable')
+      if (!drawPreview(canvas, activeArtwork, photo, caption, framing, portraitLayer.current)) {
+        throw new Error('Canvas unavailable')
+      }
       const image = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'))
       if (!image) throw new Error('Image export failed')
 
@@ -184,7 +236,7 @@ export default function MyChoicePage() {
                       onChange={() => { setDesign(option); setExportError('') }}
                     />
                     <span className="mychoice-option-card">
-                      <img src={option.src} width={option.width} height={option.height} alt="" />
+                      <img src={option.sample} width={ARTWORK_SIZE.width} height={ARTWORK_SIZE.height} alt="" />
                       <span>{option.label}</span>
                     </span>
                   </label>
@@ -235,8 +287,8 @@ export default function MyChoicePage() {
             <div className="mychoice-stage">
               <canvas
                 ref={canvasRef}
-                width={design.width}
-                height={design.height}
+                width={ARTWORK_SIZE.width}
+                height={ARTWORK_SIZE.height}
                 className={activeArtwork ? undefined : 'mychoice-canvas-loading'}
                 role="img"
                 aria-label={`${design.label} design${caption ? ` with the text ${caption}` : ''}`}
@@ -247,7 +299,15 @@ export default function MyChoicePage() {
             {photo && (
               <fieldset className="mychoice-framing">
                 <legend>Adjust your photo</legend>
-                <button type="button" className="mychoice-reset" onClick={() => setFraming(DEFAULT_FRAMING)}>Reset</button>
+                <button type="button" className="mychoice-reset" onClick={() => setFraming(automaticFraming(photo))}>Reset</button>
+                <label className="mychoice-whole">
+                  <input
+                    type="checkbox"
+                    checked={framing.wholePhoto}
+                    onChange={event => setFraming(photoFraming(event.target.checked))}
+                  />
+                  <span>Fit whole photo</span>
+                </label>
                 <label>
                   <span>Zoom</span>
                   <input type="range" name="zoom" min={100} max={250} value={framing.zoom} onChange={updateFraming} />
