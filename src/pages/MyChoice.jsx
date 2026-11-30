@@ -1,24 +1,40 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { FiDownload, FiLock } from 'react-icons/fi'
+import awaLoKan from '../assets/mychoice/awa-lo-kan.webp'
 import factCheck from '../assets/mychoice/fact-check.webp'
 import myVote from '../assets/mychoice/my-vote.webp'
 import './MyChoice.css'
 
+const sharedLayout = {
+  width: 1061,
+  height: 1280,
+  portrait: { x: 530.5, y: 744, radiusX: 323, radiusY: 323, rim: 9, fill: '#f4f8f3' },
+  nameplate: { x: 531, y: 1148, width: 545, height: 55 },
+}
+
 const DESIGNS = [
-  { id: 'fact-check', label: 'Fact Check', image: factCheck },
-  { id: 'my-vote', label: 'My Choice, My Vote', image: myVote },
+  {
+    id: 'awa-lo-kan',
+    label: 'Àwa Ló Kàn',
+    image: awaLoKan,
+    layout: {
+      width: 1165,
+      height: 1350,
+      portrait: { x: 579, y: 799, radiusX: 328, radiusY: 298 },
+      nameplate: { x: 584, y: 1177, width: 555, height: 55 },
+    },
+  },
+  { id: 'fact-check', label: 'Fact Check', image: factCheck, layout: sharedLayout },
+  { id: 'my-vote', label: 'My Choice, My Vote', image: myVote, layout: sharedLayout },
 ]
 
-// Both designs share the same portrait and nameplate coordinates.
-const ARTWORK_SIZE = { width: 1061, height: 1280 }
-const PORTRAIT = { x: 530.5, y: 744, radius: 323, rim: 9, fill: '#f4f8f3' }
+const sharedPortrait = sharedLayout.portrait
 const thumbnailCircle = {
-  left: `${PORTRAIT.x / ARTWORK_SIZE.width * 100}%`,
-  top: `${PORTRAIT.y / ARTWORK_SIZE.height * 100}%`,
-  width: `${2 * (PORTRAIT.radius + PORTRAIT.rim) / ARTWORK_SIZE.width * 100}%`,
-  background: PORTRAIT.fill,
+  left: `${sharedPortrait.x / sharedLayout.width * 100}%`,
+  top: `${sharedPortrait.y / sharedLayout.height * 100}%`,
+  width: `${2 * (sharedPortrait.radiusX + sharedPortrait.rim) / sharedLayout.width * 100}%`,
+  background: sharedPortrait.fill,
 }
-const NAMEPLATE = { x: 531, y: 1148, width: 545, height: 55 }
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const MAX_PHOTO_SIZE = 20 * 1024 * 1024
 
@@ -38,27 +54,33 @@ async function loadImage(src) {
   return image
 }
 
-function drawPortrait(context, photo, framing) {
-  const { x, y, radius, rim, fill } = PORTRAIT
+function drawPortrait(context, area, photo, framing) {
+  const { x, y, radiusX, radiusY, rim, fill } = area
+  if (rim) {
+    context.beginPath()
+    context.ellipse(x, y, radiusX + rim, radiusY + rim, 0, 0, Math.PI * 2)
+    context.fillStyle = '#fff'
+    context.fill()
+  }
   context.beginPath()
-  context.arc(x, y, radius + rim, 0, Math.PI * 2)
-  context.fillStyle = '#fff'
-  context.fill()
-  context.beginPath()
-  context.arc(x, y, radius, 0, Math.PI * 2)
-  context.fillStyle = fill
-  context.fill()
+  context.ellipse(x, y, radiusX, radiusY, 0, 0, Math.PI * 2)
+  if (fill) {
+    context.fillStyle = fill
+    context.fill()
+  }
   if (!photo) return
 
-  const diameter = radius * 2
-  // Fit by the diagonal so all four corners stay inside the circle.
+  const frameWidth = radiusX * 2
+  const frameHeight = radiusY * 2
+  const { naturalWidth, naturalHeight } = photo
+  // Measure the diagonal relative to both axes so all four corners stay inside the frame.
   const scale = framing.wholePhoto
-    ? (diameter - 24) / Math.hypot(photo.naturalWidth, photo.naturalHeight)
-    : diameter / Math.min(photo.naturalWidth, photo.naturalHeight) * framing.zoom / 100
-  const photoWidth = photo.naturalWidth * scale
-  const photoHeight = photo.naturalHeight * scale
-  const offsetX = Math.max(0, (photoWidth - diameter) / 2) * framing.horizontal / 100
-  const offsetY = Math.max(0, (photoHeight - diameter) / 2) * framing.vertical / 100
+    ? 1 / Math.hypot(naturalWidth / (frameWidth - 24), naturalHeight / (frameHeight - 24))
+    : Math.max(frameWidth / naturalWidth, frameHeight / naturalHeight) * framing.zoom / 100
+  const photoWidth = naturalWidth * scale
+  const photoHeight = naturalHeight * scale
+  const offsetX = Math.max(0, (photoWidth - frameWidth) / 2) * framing.horizontal / 100
+  const offsetY = Math.max(0, (photoHeight - frameHeight) / 2) * framing.vertical / 100
 
   context.save()
   context.clip()
@@ -72,13 +94,14 @@ function drawPortrait(context, photo, framing) {
   context.restore()
 }
 
-function drawPreview(canvas, artwork, photo, text, framing) {
+function drawPreview(canvas, artwork, layout, photo, text, framing) {
   const context = canvas.getContext('2d')
   if (!context) return false
 
   context.drawImage(artwork, 0, 0)
-  drawPortrait(context, photo, framing)
+  drawPortrait(context, layout.portrait, photo, framing)
 
+  const { nameplate } = layout
   const caption = text || 'YOUR NAME HERE'
   const maxSize = 55
   context.fillStyle = '#0b4419'
@@ -88,13 +111,13 @@ function drawPreview(canvas, artwork, photo, text, framing) {
   const bounds = context.measureText(caption)
   const textWidth = Math.max(bounds.width, bounds.actualBoundingBoxLeft + bounds.actualBoundingBoxRight)
   const textHeight = bounds.actualBoundingBoxAscent + bounds.actualBoundingBoxDescent
-  const fit = Math.min(1, NAMEPLATE.width / textWidth, NAMEPLATE.height / textHeight)
+  const fit = Math.min(1, nameplate.width / textWidth, nameplate.height / textHeight)
   context.font = `italic bold ${maxSize * fit}px Arial, sans-serif`
   const fitted = context.measureText(caption)
   context.fillText(
     caption,
-    NAMEPLATE.x + (fitted.actualBoundingBoxLeft - fitted.actualBoundingBoxRight) / 2,
-    NAMEPLATE.y + (fitted.actualBoundingBoxAscent - fitted.actualBoundingBoxDescent) / 2,
+    nameplate.x + (fitted.actualBoundingBoxLeft - fitted.actualBoundingBoxRight) / 2,
+    nameplate.y + (fitted.actualBoundingBoxAscent - fitted.actualBoundingBoxDescent) / 2,
   )
   return true
 }
@@ -133,8 +156,8 @@ export default function MyChoicePage() {
   useEffect(() => () => { photoRequest.current += 1 }, [])
 
   useLayoutEffect(() => {
-    if (activeArtwork) drawPreview(canvasRef.current, activeArtwork, photo, caption, framing)
-  }, [activeArtwork, photo, caption, framing])
+    if (activeArtwork) drawPreview(canvasRef.current, activeArtwork, design.layout, photo, caption, framing)
+  }, [activeArtwork, design.layout, photo, caption, framing])
 
   async function choosePhoto(event) {
     const input = event.currentTarget
@@ -177,7 +200,7 @@ export default function MyChoicePage() {
     setExporting(true)
     try {
       const canvas = canvasRef.current
-      if (!drawPreview(canvas, activeArtwork, photo, caption, framing)) {
+      if (!drawPreview(canvas, activeArtwork, design.layout, photo, caption, framing)) {
         throw new Error('Canvas unavailable')
       }
       const image = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'))
@@ -227,8 +250,8 @@ export default function MyChoicePage() {
                     />
                     <span className="mychoice-option-card">
                       <span className="mychoice-thumbnail">
-                        <img src={option.image} width={ARTWORK_SIZE.width} height={ARTWORK_SIZE.height} alt="" />
-                        <span className="mychoice-thumbnail-circle" style={thumbnailCircle} />
+                        <img src={option.image} width={option.layout.width} height={option.layout.height} alt="" />
+                        {option.layout.portrait.fill && <span className="mychoice-thumbnail-circle" style={thumbnailCircle} />}
                       </span>
                       <span className="mychoice-option-name">{option.label}</span>
                     </span>
@@ -280,8 +303,8 @@ export default function MyChoicePage() {
             <div className="mychoice-stage">
               <canvas
                 ref={canvasRef}
-                width={ARTWORK_SIZE.width}
-                height={ARTWORK_SIZE.height}
+                width={design.layout.width}
+                height={design.layout.height}
                 className={activeArtwork ? undefined : 'mychoice-canvas-loading'}
                 role="img"
                 aria-label={`${design.label} design with ${photo ? 'your photo' : 'a blank photo circle'}${caption ? ` and the text ${caption}` : ''}`}

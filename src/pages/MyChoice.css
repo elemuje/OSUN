@@ -43,7 +43,7 @@
 
 .mychoice-options {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(8px, 2vw, 14px);
 }
 
@@ -54,8 +54,8 @@
 
 .mychoice-option input {
   position: absolute;
-  bottom: 17px;
-  left: 11px;
+  bottom: 21px;
+  left: 9px;
   width: 15px;
   height: 15px;
   accent-color: theme('colors.green.700');
@@ -64,8 +64,8 @@
 
 .mychoice-option-card {
   display: grid;
+  grid-template-rows: 1fr auto;
   height: 100%;
-  align-content: start;
   overflow: hidden;
   border: 2px solid theme('colors.green.100');
   border-radius: 12px;
@@ -80,6 +80,7 @@
 
 .mychoice-thumbnail {
   position: relative;
+  align-self: start;
 }
 
 .mychoice-thumbnail-circle {
@@ -92,8 +93,8 @@
 .mychoice-option-name {
   display: flex;
   align-items: center;
-  min-height: 46px;
-  padding: 8px 8px 8px 31px;
+  min-height: 54px;
+  padding: 8px 5px 8px 27px;
   color: theme('colors.green.900');
   font-size: .83rem;
   font-weight: 700;
