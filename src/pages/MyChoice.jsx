@@ -5,11 +5,11 @@ import factCheck from '../assets/mychoice/fact-check.webp'
 import myVote from '../assets/mychoice/my-vote.webp'
 import './MyChoice.css'
 
+const POST_SIZE = { width: 1080, height: 1350 }
+// The photo and name areas use coordinates from the trimmed artwork.
 const sharedLayout = {
-  width: 1061,
-  height: 1280,
-  portrait: { x: 530.5, y: 744, radiusX: 323, radiusY: 323, rim: 9, fill: '#f4f8f3' },
-  nameplate: { x: 531, y: 1148, width: 545, height: 55 },
+  portrait: { x: 539.5, y: 799.5, radiusX: 340.7, radiusY: 340.7, rim: 9.5, fill: '#f4f8f3' },
+  nameplate: { x: 540, y: 1225.5, width: 574.8, height: 58 },
 }
 
 const DESIGNS = [
@@ -18,10 +18,8 @@ const DESIGNS = [
     label: 'Àwa Ló Kàn',
     image: awaLoKan,
     layout: {
-      width: 1165,
-      height: 1350,
-      portrait: { x: 579, y: 799, radiusX: 328, radiusY: 298 },
-      nameplate: { x: 584, y: 1177, width: 555, height: 55 },
+      portrait: { x: 532.7, y: 828.7, radiusX: 340.6, radiusY: 309.5 },
+      nameplate: { x: 537.9, y: 1221.2, width: 576.3, height: 57.1 },
     },
   },
   { id: 'fact-check', label: 'Fact Check', image: factCheck, layout: sharedLayout },
@@ -30,9 +28,9 @@ const DESIGNS = [
 
 const sharedPortrait = sharedLayout.portrait
 const thumbnailCircle = {
-  left: `${sharedPortrait.x / sharedLayout.width * 100}%`,
-  top: `${sharedPortrait.y / sharedLayout.height * 100}%`,
-  width: `${2 * (sharedPortrait.radiusX + sharedPortrait.rim) / sharedLayout.width * 100}%`,
+  left: `${sharedPortrait.x / POST_SIZE.width * 100}%`,
+  top: `${sharedPortrait.y / POST_SIZE.height * 100}%`,
+  width: `${2 * (sharedPortrait.radiusX + sharedPortrait.rim) / POST_SIZE.width * 100}%`,
   background: sharedPortrait.fill,
 }
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -250,7 +248,7 @@ export default function MyChoicePage() {
                     />
                     <span className="mychoice-option-card">
                       <span className="mychoice-thumbnail">
-                        <img src={option.image} width={option.layout.width} height={option.layout.height} alt="" />
+                        <img src={option.image} width={POST_SIZE.width} height={POST_SIZE.height} alt="" />
                         {option.layout.portrait.fill && <span className="mychoice-thumbnail-circle" style={thumbnailCircle} />}
                       </span>
                       <span className="mychoice-option-name">{option.label}</span>
@@ -303,8 +301,8 @@ export default function MyChoicePage() {
             <div className="mychoice-stage">
               <canvas
                 ref={canvasRef}
-                width={design.layout.width}
-                height={design.layout.height}
+                width={POST_SIZE.width}
+                height={POST_SIZE.height}
                 className={activeArtwork ? undefined : 'mychoice-canvas-loading'}
                 role="img"
                 aria-label={`${design.label} design with ${photo ? 'your photo' : 'a blank photo circle'}${caption ? ` and the text ${caption}` : ''}`}
